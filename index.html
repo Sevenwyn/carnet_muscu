@@ -356,13 +356,16 @@ var RENOMMAGES = {
 
 
 /* ============ PHASES ============ */
-/* Phase 2 : 2 nov. 2026 - 31 janv. 2027 */
+/* Phase 2 : 2 nov. 2026 - 21 fevr. 2027, pause du 14 au 25 nov. */
 var PHASES = [
  {du:"2026-11-02", au:"2026-11-08", nom:"Prise en main", regle:"Tu cherches tes charges : 3 à 4 répétitions en réserve."},
- {du:"2026-11-09", au:"2026-12-13", nom:"Bloc 1", regle:"2 répétitions en réserve sur chaque série."},
- {du:"2026-12-14", au:"2026-12-20", nom:"Décharge", regle:"Mêmes charges, moitié moins de séries.", decharge:true},
- {du:"2026-12-21", au:"2027-01-24", nom:"Bloc 2", regle:"1 répétition en réserve sur la dernière série, puis dégressif sur l'isolation."},
- {du:"2027-01-25", au:"2027-01-31", nom:"Décharge et retest", regle:"Moitié moins de séries. Note tes meilleures charges.", decharge:true}
+ {du:"2026-11-09", au:"2026-11-13", nom:"Bloc 1", regle:"2 répétitions en réserve sur chaque série."},
+ {du:"2026-11-14", au:"2026-11-25", nom:"Pause", regle:"Pas de sport jusqu'au 25 novembre.", pause:true},
+ {du:"2026-11-26", au:"2026-12-06", nom:"Reprise", regle:"Tes charges d'avant la pause, 3 répétitions en réserve."},
+ {du:"2026-12-07", au:"2027-01-03", nom:"Bloc 1", regle:"2 répétitions en réserve sur chaque série."},
+ {du:"2027-01-04", au:"2027-01-10", nom:"Décharge", regle:"Mêmes charges, moitié moins de séries.", decharge:true},
+ {du:"2027-01-11", au:"2027-02-14", nom:"Bloc 2", regle:"1 répétition en réserve sur la dernière série, puis dégressif sur l'isolation."},
+ {du:"2027-02-15", au:"2027-02-21", nom:"Décharge et retest", regle:"Moitié moins de séries. Note tes meilleures charges.", decharge:true}
 ];
 function phaseDuJour(){
   var j = jourSeance || isoAuj();
@@ -370,10 +373,11 @@ function phaseDuJour(){
   return null;
 }
 function textePhase(ph){
-  var jour = function(s){ return new Date(s + "T12:00:00").getTime(); };
-  var sem = Math.floor((jour(jourSeance || isoAuj()) - jour(ph.du)) / 6048e5) + 1,
-      tot = Math.round((jour(ph.au) - jour(ph.du)) / 6048e5 + 1 / 7);
-  return ph.nom + (tot > 1 ? " · semaine " + sem + " sur " + tot : "") + " — " + ph.regle;
+  /* semaines du lundi au dimanche, meme quand la phase commence en milieu de semaine */
+  var lundi = function(s){ var d = new Date(s + "T12:00:00"); return d.getTime() - ((d.getDay() + 6) % 7) * 864e5; };
+  var sem = Math.round((lundi(jourSeance || isoAuj()) - lundi(ph.du)) / 6048e5) + 1,
+      tot = Math.round((lundi(ph.au) - lundi(ph.du)) / 6048e5) + 1;
+  return ph.nom + (tot > 1 && !ph.pause ? " · semaine " + sem + " sur " + tot : "") + " — " + ph.regle;
 }
 
 /* ============ LECTURE DES CONSIGNES ============ */
