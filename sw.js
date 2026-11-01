@@ -1,5 +1,5 @@
 /* Carnet de charges — cache hors-ligne */
-var CACHE = "carnet-23485e9d";
+var CACHE = "carnet-2026-11-01";
 var FICHIERS = ["./", "./index.html", "./programme.html", "./manifest.webmanifest",
                 "./icone-192.png", "./icone-512.png"];
 
@@ -24,12 +24,15 @@ self.addEventListener("fetch", function(e){
   if (req.mode === "navigate" || req.destination === "document"){
     e.respondWith(
       fetch(req).then(function(res){
-        var copie = res.clone();
-        caches.open(CACHE).then(function(c){ c.put("./index.html", copie); });
+        /* chaque page sous sa propre adresse : sinon le programme ecrasait le carnet */
+        if (res.ok){
+          var copie = res.clone();
+          caches.open(CACHE).then(function(c){ c.put(req, copie); });
+        }
         return res;
       }).catch(function(){
-        return caches.match("./index.html").then(function(r){
-          return r || caches.match("./");
+        return caches.match(req, {ignoreSearch:true}).then(function(r){
+          return r || caches.match("./index.html");
         });
       })
     );

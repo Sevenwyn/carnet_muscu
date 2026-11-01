@@ -19,9 +19,10 @@ Le carnet embarque ses propres guides de mouvement, il se suffit à lui-même
 pendant la séance. Le programme reste consultable à son adresse, à part.
 Dépôt : https://github.com/Sevenwyn/carnet_muscu
 
-`programme.html` est généré par `build_app.py` à partir de
-`programme-artifact.html`, lui-même produit par `build_artifact.py`
-depuis le `programme.html` du dossier parent. Ne l'édite pas à la main.
+`programme.html` et `index.html` sont des copies de `../programme.html` et
+`../carnet.html`, avec en plus l'habillage de l'app (manifeste, icônes, mode
+sombre, service worker). Les anciens scripts `build_*.py` n'existent plus :
+toute modification du contenu se reporte dans les deux versions.
 
 ### Publier une modification
 
@@ -95,12 +96,9 @@ propre stockage.
 
 ## Mettre à jour l'app
 
-`build_app.py` régénère `index.html`, `manifest.webmanifest` et `sw.js`
-à partir de `carnet.html`. Il ne touche pas à ce fichier-ci.
-
-La version du cache dans `sw.js` est **calculée automatiquement** à partir du
-contenu de `index.html` (`carnet-c49dfca8` par exemple). Rien à incrémenter
-à la main : toute modification change l'empreinte, donc invalide le cache.
+À chaque mise à jour, change la valeur `CACHE` en haut de `sw.js`
+(par exemple `carnet-2026-11-01`) : c'est ce qui fait remplacer l'ancien
+cache hors ligne.
 
 Depuis la v3, le service worker va **chercher la page sur le réseau en premier**
 et ne retombe sur le cache que hors ligne. Une mise à jour arrive donc dès le
